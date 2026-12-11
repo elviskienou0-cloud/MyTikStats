@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { strToU8, zipSync } from "fflate";
-import { getZipExpandedSize } from "../src/lib/importer";
+import { analyzeTikTokFile, getZipExpandedSize } from "../src/lib/importer";
 import { classifyActivity, makeVideoKey, parseTimestamp, toActivity } from "../src/lib/normalize";
 describe("TikTok export normalization", () => {
   it("recognizes common activity section names", () => {
@@ -24,5 +24,18 @@ describe("TikTok export normalization", () => {
     expect(event?.type).toBe("view");
     expect(event?.videoKey).toBe("123");
     expect(event?.timestamp).not.toBeNull();
+  });
+  it("imports a large activity list without spreading it into function arguments", async () => {
+    const records = Array.from({ length: 130_000 }, (_, index) => ({
+      Date: "2026-01-02 12:00:00",
+      Link: "https://www.tiktok.com/@user/video/" + (100_000_000 + index)
+    }));
+    const archive = zipSync({
+      "Video Browsing History.json": strToU8(JSON.stringify({ "Video Browsing History": records }))
+    });
+    const file = new File([archive], "tiktok-export.zip", { type: "application/zip" });
+    const result = await analyzeTikTokFile(file);
+    expect(result.events).toHaveLength(130_000);
+    expect(result.filesRead).toBe(1);
   });
 });
