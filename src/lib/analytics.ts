@@ -1,4 +1,30 @@
-import type { Activity, AnalyticsSummary, MonthPoint, DayPoint } from "../types";
+import type { Activity, AnalyticsSummary, MonthPoint, DayPoint, RankedInsight, CategoryInsight } from "../types";
+
+const categoryRules: Array<[string, RegExp]> = [
+  ["Musique", /musique|music|chanson|song|clip|concert|rap|afrobeats/],
+  ["Humour", /humour|humor|comedy|comedie|blague|sketch|meme|funny/],
+  ["Sport & football", /football|soccer|sport|basket|nba|fitness|gym|match/],
+  ["Actualités", /actualite|news|politique|politics|journal|election/],
+  ["Éducation", /education|cours|formation|learn|tutoriel|tutorial|science/],
+  ["Technologie & jeux", /tech|technologie|gaming|game|jeu video|iphone|android/],
+  ["Mode & beauté", /mode|fashion|beaute|beauty|maquillage|makeup|style/],
+  ["Cuisine", /cuisine|recette|food|cooking|recipe|restaurant/],
+  ["Business", /business|entrepreneur|marketing|finance|argent|motivation/],
+  ["Lifestyle & voyages", /voyage|travel|lifestyle|routine|decoration|nature/]
+];
+function rankCounts(counts: Map<string, number>): RankedInsight[] {
+  const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  return [...counts].map(([name,count]) => ({name,count,share: total ? Math.round(count/total*1000)/10 : 0})).sort((a,b)=>b.count-a.count).slice(0,10);
+}
+function creatorFromUrl(url: string | null): string | null {
+  if (!url) return null;
+  try { const match = new URL(url).pathname.match(/^\\/@([^/]+)/); return match?.[1] ? "@" + match[1] : null; } catch { return null; }
+}
+function categoryFromText(text: string | undefined): string | null {
+  if (!text) return null;
+  const normalized = text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  return categoryRules.find(([,pattern]) => pattern.test(normalized))?.[0] ?? null;
+}
 export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
   const dated = events.filter((event) => event.timestamp && !Number.isNaN(Date.parse(event.timestamp)));
   const views = dated.filter((event) => event.type === "view");
@@ -8,6 +34,20 @@ export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
   const shares = events.filter((event) => event.type === "share");
   const reposts = events.filter((event) => event.type === "repost");
   const reports = events.filter((event) => event.type === "report");
+  const lives = dated.filter((event) => event.type === "live");
+  const creatorCounts = new Map<string, number>();
+  const categoryCounts = new Map<string, number>();
+  const liveCreatorCounts = new Map<string, number>();
+  for (const event of views) {
+    const creator = creatorFromUrl(event.videoUrl);
+    if (creator) creatorCounts.set(creator, (creatorCounts.get(creator) ?? 0) + 1);
+    const category = categoryFromText(event.text);
+    if (category) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
+  }
+  for (const event of lives) {
+    const creator = creatorFromUrl(event.videoUrl);
+    if (creator) liveCreatorCounts.set(creator, (liveCreatorCounts.get(creator) ?? 0) + 1);
+  }
   const favoriteKeys = new Set(favorites.map((event) => event.videoKey).filter((key): key is string => Boolean(key)));
   const likedKeys = new Set(likes.map((event) => event.videoKey).filter((key): key is string => Boolean(key)));
   const dailyMap = new Map<string, number>();
@@ -42,6 +82,9 @@ export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
     mostActiveWeekday: weekdayIndex >= 0 && weekdayCounts[weekdayIndex] > 0 ? weekdayIndex : null,
     bestDay: bestDay && bestDay.views > 0 ? bestDay.date : null,
     totalWatchSeconds: null, watchTimeStatus: "unavailable", monthly, daily, weekdayCounts, hourlyCounts,
+    topCreators: rankCounts(creatorCounts),
+    categories: rankCounts(categoryCounts).map((item): CategoryInsight => ({ ...item, confidence: "estimated" })),
+    liveSessions: lives.length || null, liveCreators: rankCounts(liveCreatorCounts),
     firstActivity: timestamps[0] ?? null, lastActivity: timestamps[timestamps.length - 1] ?? null, totalEvents: events.length,
     warnings: [
       "Actual watch duration is not present in standard TikTok watch-history records; total watch time is not calculated.",
