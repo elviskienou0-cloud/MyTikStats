@@ -1,5 +1,5 @@
 import { unzipSync, strFromU8 } from "fflate";
-import type { Activity, ActivityType, ImportResult } from "../types";
+import type { Activity, ImportResult } from "../types";
 import { classifyActivity, deduplicateEvents, toActivity } from "./normalize";
 type JsonRecord = Record<string, unknown>;
 const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
