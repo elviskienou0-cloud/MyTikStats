@@ -9,16 +9,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
       - run: npm install
-      - run: npm ls tar || true
-      - run: npm audit --json > npm-audit.json || true
-      - run: node -e 'const a=require("./npm-audit.json"); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n+" | "+v.severity+" | fix="+JSON.stringify(v.fixAvailable));'
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-
-# CI verifies the web bundle and unit tests on every development push.

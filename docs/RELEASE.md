@@ -1,9 +1,9 @@
 # Android and iOS release checklist
 
 ## Prerequisites
-- Install Node.js LTS and npm.
+- Install Node.js 24 LTS and npm.
 - Install Android Studio and the Android SDK for Android builds.
-- Use macOS with Xcode for iOS builds and signing.
+- Use macOS with a compatible Xcode release for iOS builds and signing.
 - Create developer accounts and app records in Google Play Console and App Store Connect.
 - Verify the application identifier `com.mytikstats.app` is available and reserved for this product.
 
