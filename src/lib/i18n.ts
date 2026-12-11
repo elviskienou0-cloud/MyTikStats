@@ -2,7 +2,7 @@ export type Language = "fr" | "en";
 
 const messages = {
   fr: {
-    navOverview: "Vue d'ensemble", navViewing: "Visionnage", navInteractions: "Interactions", navWrapped: "Mon Wrapped",
+    navOverview: "Accueil", navViewing: "Vidéos", navCreators: "Créateurs", navLives: "LIVE", navInteractions: "Interactions", navWrapped: "Mon Wrapped",
     privacy: "Vos données restent sur cet appareil", importTitle: "Importez vos données TikTok",
     importDescription: "Analysez votre archive officielle ZIP ou un fichier JSON. Aucun mot de passe TikTok n'est demandé.",
     importButton: "Importer mon archive", importing: "Analyse en cours…", replace: "Remplacer l'analyse",
@@ -21,7 +21,7 @@ const messages = {
     footer: "MyTikStats n'est pas affilié à TikTok."
   },
   en: {
-    navOverview: "Overview", navViewing: "Watch history", navInteractions: "Interactions", navWrapped: "My Wrapped",
+    navOverview: "Home", navViewing: "Videos", navCreators: "Creators", navLives: "LIVE", navInteractions: "Interactions", navWrapped: "My Wrapped",
     privacy: "Your data stays on this device", importTitle: "Import your TikTok data",
     importDescription: "Analyze your official ZIP archive or a JSON file. We never ask for your TikTok password.",
     importButton: "Import my archive", importing: "Analyzing…", replace: "Replace analysis",

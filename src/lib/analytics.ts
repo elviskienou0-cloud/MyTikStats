@@ -18,11 +18,11 @@ function rankCounts(counts: Map<string, number>): RankedInsight[] {
 }
 function creatorFromUrl(url: string | null): string | null {
   if (!url) return null;
-  try { const match = new URL(url).pathname.match(/^\\/@([^/]+)/); return match?.[1] ? "@" + match[1] : null; } catch { return null; }
+  try { const match = new URL(url).pathname.match(/^\/@([^/]+)/); return match?.[1] ? "@" + match[1] : null; } catch { return null; }
 }
 function categoryFromText(text: string | undefined): string | null {
   if (!text) return null;
-  const normalized = text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   return categoryRules.find(([,pattern]) => pattern.test(normalized))?.[0] ?? null;
 }
 export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
