@@ -24,7 +24,7 @@ export function parseTimestamp(value: string | null): string | null {
 }
 export function classifyActivity(context: string): ActivityType | null {
   const key = normalizeKey(context);
-  if (/^(?:live|liveactivity|livewatch|livehistory|watchedlive|watchedlives)$/.test(key) || /live(?:stream|watch|view|playback).*(?:history|record|activity)|(?:history|record|activity).*(?:live|livestream)/.test(key)) return "live";
+  if (/^(?:live|liveactivity|livewatch|livehistory|watchedlive|watchedlives)$/.test(key) || /live(?:stream|watch|view|playback)?history|watchedlive|liveviewinghistory|livewatchhistory|livestreamhistory/.test(key) || /live(?:stream|watch|view|playback).*(?:record|activity)|(?:record|activity).*(?:live|livestream)/.test(key)) return "live";
   if (/watchhistory|videobrowsinghistory|viewhistory|watchedvideos|browsinghistory/.test(key)) return "view";
   if (/likelist|likedvideos|likes|likehistory/.test(key)) return "like";
   if (/favorite|favourites|savedvideos|collection/.test(key)) return "favorite";

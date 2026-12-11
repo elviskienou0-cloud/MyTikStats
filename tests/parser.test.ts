@@ -10,6 +10,7 @@ describe("TikTok export normalization", () => {
     expect(classifyActivity("Comments")).toBe("comment");
     expect(classifyActivity("Live History")).toBe("live");
     expect(classifyActivity("LIVE Watch History")).toBe("live");
+    expect(classifyActivity("TikTok LIVE History.json")).toBe("live");
   });
   it("normalizes timestamps and extracts video IDs", () => {
     expect(parseTimestamp("1700000000")).toBe(new Date(1700000000 * 1000).toISOString());
