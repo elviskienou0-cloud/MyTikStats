@@ -14,6 +14,9 @@ jobs:
         with:
           node-version: 24
       - run: npm install
+      - run: npm ls tar --all || true
+      - run: npm audit --json > npm-audit.json || true
+      - run: node -e 'const a=require("./npm-audit.json"); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({name:n,severity:v.severity,range:v.range,via:v.via,fixAvailable:v.fixAvailable}));'
       - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
