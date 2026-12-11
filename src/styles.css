@@ -30,3 +30,12 @@ body,.app-shell{background:var(--page);color:var(--ink)}
 .insight-list{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:5px 17px}.insight-row{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}.insight-row:last-child{border:0}.rank{width:25px;color:var(--muted);font-size:11px;font-weight:700}.insight-name{min-width:130px;display:flex;flex-direction:column;gap:4px}.insight-name strong{font-size:12px}.insight-name span{font-size:9px;color:var(--muted)}.insight-meter{height:6px;background:var(--surface2);border-radius:8px;overflow:hidden;flex:1}.insight-meter i{display:block;height:100%;background:var(--accent);border-radius:8px}.insight-row>b{font-size:11px;min-width:38px;text-align:right}
 .empty-insight{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:13px;color:var(--muted)}.empty-insight p{font-size:12px;margin:0;max-width:440px;line-height:1.6}.empty-insight small{font-size:10px;max-width:460px;line-height:1.5}
 @media(max-width:760px){.main-content{padding-bottom:24px}.insight-intro{flex-direction:column}.insight-name{min-width:95px}.insight-name strong{font-size:11px}}
+
+@media(max-width:760px){
+  .mobile-tabbar{position:fixed;z-index:30;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(370px,calc(100vw - 24px));min-height:62px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 30px #15201224}
+  .mobile-tab{min-width:0;border:0;background:transparent;color:var(--muted);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:8px;font-weight:600;padding:4px 1px}
+  .mobile-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .mobile-tab.active{background:#edf4e4;color:#3d5726}
+  .theme-dark .mobile-tab.active{background:#303b2a;color:#d9f2ae}
+}
+@media(min-width:761px){.mobile-tabbar{display:none}}

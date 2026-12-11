@@ -101,5 +101,6 @@ export default function App() {
         <footer className="page-footer"><span>© {new Date().getFullYear()} MyTikStats</span><span><ShieldCheck size={13}/>{t(language, "privacy")}</span><span>{t(language, "footer")}</span></footer>
       </div>
     </main>
+    <nav className="mobile-tabbar" aria-label={language === "fr" ? "Navigation principale" : "Main navigation"}>{(["overview","viewing","creators","lives","wrapped"] as Tab[]).map((id)=>{const item=navKeys.find((entry)=>entry.id===id)!;const Icon=item.icon;return <button key={id} className={tab===id?"mobile-tab active":"mobile-tab"} onClick={()=>setTab(id)} aria-current={tab===id?"page":undefined}><Icon size={18}/><span>{t(language,item.key)}</span></button>;})}</nav>
   </div>;
 }
