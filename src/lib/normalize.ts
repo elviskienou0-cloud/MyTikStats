@@ -24,7 +24,7 @@ export function parseTimestamp(value: string | null): string | null {
 }
 export function classifyActivity(context: string): ActivityType | null {
   const key = normalizeKey(context);
-  if (/livehistory|livestreamhistory|watchedlives|liveviewinghistory/.test(key)) return "live";
+  if (/^(?:live|liveactivity|livewatch|livehistory|watchedlive|watchedlives)$/.test(key) || /live(?:stream|watch|view|playback).*(?:history|record|activity)|(?:history|record|activity).*(?:live|livestream)/.test(key)) return "live";
   if (/watchhistory|videobrowsinghistory|viewhistory|watchedvideos|browsinghistory/.test(key)) return "view";
   if (/likelist|likedvideos|likes|likehistory/.test(key)) return "like";
   if (/favorite|favourites|savedvideos|collection/.test(key)) return "favorite";
@@ -44,13 +44,14 @@ export function makeVideoKey(url: string | null): string | null {
 export function toActivity(record: Record<string, unknown>, type: ActivityType, sourceFile: string, index: number): Activity | null {
   const timestamp = parseTimestamp(firstString(record, ["Date", "date", "Time", "time", "Create Time", "createTime", "Activity Time", "timestamp", "Timestamp"]));
   const videoUrl = firstString(record, ["Link", "link", "Video Link", "Video URL", "videoUrl", "URL", "url", "shareUrl"]);
-  const text = firstString(record, ["Comment", "comment", "Text", "text", "Content", "content"]);
+  const text = firstString(record, ["Video Description", "Description", "Video Title", "Title", "Comment", "Text", "Content", "caption", "desc"]);
+  const creatorName = firstString(record, ["Creator", "Creator Name", "Author", "Author Name", "Nickname", "Host", "Streamer", "Username", "User Name", "Account"]);
   if (!timestamp && !videoUrl && !text) return null;
   const videoKey = makeVideoKey(videoUrl);
   const seed = [type, timestamp ?? "", videoKey ?? "", text ?? "", sourceFile, index].join("|");
   let hash = 2166136261;
   for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619);
-  return { id: (hash >>> 0).toString(16), type, timestamp, videoUrl, videoKey, ...(text ? { text } : {}), sourceFile, confidence: timestamp ? "recorded" : "unknown" };
+  return { id: (hash >>> 0).toString(16), type, timestamp, videoUrl, videoKey, ...(text ? { text } : {}), ...(creatorName ? { creatorName: creatorName.startsWith("@") ? creatorName : "@" + creatorName } : {}), sourceFile, confidence: timestamp ? "recorded" : "unknown" };
 }
 export function deduplicateEvents(events: Activity[]): Activity[] {
   const seen = new Set<string>();

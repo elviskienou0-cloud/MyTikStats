@@ -34,6 +34,17 @@ describe("calculateAnalytics", () => {
     expect(result.categories.map((category) => category.name)).toEqual(["Musique", "Sport & football"]);
     expect(result.categories[0].confidence).toBe("estimated");
   });
+  it("ranks creators when TikTok provides the creator name outside the URL", () => {
+    const first = { ...event("1", "view", "2026-03-01T10:00:00.000Z", "1"), videoUrl: "https://vm.tiktok.com/short/", creatorName: "@host_one" };
+    const second = { ...event("2", "view", "2026-03-01T11:00:00.000Z", "2"), videoUrl: null, creatorName: "host_two" };
+    expect(calculateAnalytics([first, second]).topCreators.map((item) => item.name)).toEqual(["@host_one", "@host_two"]);
+  });
+  it("ranks LIVE creators from exported host metadata", () => {
+    const live = { ...event("1", "live", "2026-03-01T10:00:00.000Z", "live-1"), creatorName: "@live_host" };
+    const result = calculateAnalytics([live]);
+    expect(result.liveSessions).toBe(1);
+    expect(result.liveCreators[0].name).toBe("@live_host");
+  });
   it("keeps LIVE rankings unavailable when no LIVE events exist", () => {
     const result = calculateAnalytics([event("1", "view", "2026-03-01T10:00:00.000Z", "1")]);
     expect(result.liveSessions).toBeNull();

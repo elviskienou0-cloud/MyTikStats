@@ -2,7 +2,7 @@ export type ActivityType = "view" | "live" | "like" | "favorite" | "comment" | "
 export type Confidence = "recorded" | "derived" | "unknown";
 export interface Activity {
   id: string; type: ActivityType; timestamp: string | null; videoUrl: string | null; videoKey: string | null;
-  text?: string; sourceFile: string; confidence: Confidence;
+  text?: string; creatorName?: string; sourceFile: string; confidence: Confidence;
 }
 export interface ImportResult { events: Activity[]; filesRead: number; warnings: string[]; sourceName: string; }
 export interface MonthPoint { month: string; views: number; likes: number; comments: number; }

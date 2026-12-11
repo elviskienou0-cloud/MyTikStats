@@ -16,9 +16,17 @@ function rankCounts(counts: Map<string, number>): RankedInsight[] {
   const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
   return [...counts].map(([name,count]) => ({name,count,share: total ? Math.round(count/total*1000)/10 : 0})).sort((a,b)=>b.count-a.count).slice(0,10);
 }
-function creatorFromUrl(url: string | null): string | null {
-  if (!url) return null;
-  try { const match = new URL(url).pathname.match(/^\/@([^/]+)/); return match?.[1] ? "@" + match[1] : null; } catch { return null; }
+function creatorFromEvent(event: Activity): string | null {
+  if (event.creatorName?.trim()) return event.creatorName.trim().startsWith("@") ? event.creatorName.trim() : "@" + event.creatorName.trim();
+  if (!event.videoUrl) return null;
+  try {
+    const parsed = new URL(event.videoUrl);
+    const match = parsed.pathname.match(/\/@([^/]+)/i);
+    if (match?.[1]) return "@" + decodeURIComponent(match[1]);
+    const redirected = parsed.searchParams.get("url") ?? parsed.searchParams.get("redirect_url");
+    if (redirected) { const nested = new URL(redirected); const nestedMatch = nested.pathname.match(/\/@([^/]+)/i); if (nestedMatch?.[1]) return "@" + decodeURIComponent(nestedMatch[1]); }
+  } catch { /* short links and non-URL values may not expose a creator handle */ }
+  return null;
 }
 function categoryFromText(text: string | undefined): string | null {
   if (!text) return null;
@@ -39,13 +47,13 @@ export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
   const categoryCounts = new Map<string, number>();
   const liveCreatorCounts = new Map<string, number>();
   for (const event of views) {
-    const creator = creatorFromUrl(event.videoUrl);
+    const creator = creatorFromEvent(event);
     if (creator) creatorCounts.set(creator, (creatorCounts.get(creator) ?? 0) + 1);
     const category = categoryFromText(event.text);
     if (category) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
   }
   for (const event of lives) {
-    const creator = creatorFromUrl(event.videoUrl);
+    const creator = creatorFromEvent(event);
     if (creator) liveCreatorCounts.set(creator, (liveCreatorCounts.get(creator) ?? 0) + 1);
   }
   const favoriteKeys = new Set(favorites.map((event) => event.videoKey).filter((key): key is string => Boolean(key)));

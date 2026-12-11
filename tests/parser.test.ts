@@ -8,11 +8,18 @@ describe("TikTok export normalization", () => {
     expect(classifyActivity("Like List")).toBe("like");
     expect(classifyActivity("Favorite Videos")).toBe("favorite");
     expect(classifyActivity("Comments")).toBe("comment");
+    expect(classifyActivity("Live History")).toBe("live");
+    expect(classifyActivity("LIVE Watch History")).toBe("live");
   });
   it("normalizes timestamps and extracts video IDs", () => {
     expect(parseTimestamp("1700000000")).toBe(new Date(1700000000 * 1000).toISOString());
     expect(parseTimestamp("2026-01-02 12:00:00")).toBe("2026-01-02T12:00:00.000Z");
     expect(makeVideoKey("https://www.tiktok.com/@name/video/123456")).toBe("123456");
+  });
+  it("extracts creator names and video descriptions from alternate TikTok fields", () => {
+    const event = toActivity({ Date: "2026-01-02 12:00:00", Author: "creator_one", Description: "Football highlights", Link: "https://vm.tiktok.com/short/" }, "view", "history.json", 0);
+    expect(event?.creatorName).toBe("@creator_one");
+    expect(event?.text).toBe("Football highlights");
   });
   it("checks ZIP expanded size before decompression", () => {
     const archive = zipSync({ "watch-history.json": strToU8(JSON.stringify({ "Video Browsing History": [] })) });
