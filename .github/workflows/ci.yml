@@ -18,3 +18,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+# Verify source, unit tests, production build and dependency audit.
