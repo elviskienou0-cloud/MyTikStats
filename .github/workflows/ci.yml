@@ -17,3 +17,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+# CI verifies the web bundle and unit tests on every development push.
