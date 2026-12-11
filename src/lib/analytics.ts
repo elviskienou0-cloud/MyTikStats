@@ -1,6 +1,4 @@
 import type { Activity, AnalyticsSummary, MonthPoint, DayPoint } from "../types";
-const weekdayNames = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const monthNames = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
   const dated = events.filter((event) => event.timestamp && !Number.isNaN(Date.parse(event.timestamp)));
   const views = dated.filter((event) => event.type === "view");
@@ -20,7 +18,7 @@ export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
     const date = new Date(event.timestamp as string);
     const dayKey = date.toISOString().slice(0, 10);
     const monthKey = dayKey.slice(0, 7);
-    const point = monthlyMap.get(monthKey) ?? { month: monthNames[date.getUTCMonth()] + " " + date.getUTCFullYear(), views: 0, likes: 0, comments: 0 };
+    const point = monthlyMap.get(monthKey) ?? { month: monthKey, views: 0, likes: 0, comments: 0 };
     if (event.type === "view") { dailyMap.set(dayKey, (dailyMap.get(dayKey) ?? 0) + 1); point.views++; weekdayCounts[date.getUTCDay()]++; hourlyCounts[date.getUTCHours()]++; }
     if (event.type === "like") point.likes++;
     if (event.type === "comment") point.comments++;
@@ -41,7 +39,7 @@ export function calculateAnalytics(events: Activity[]): AnalyticsSummary {
     totalComments: comments.length, totalShares: shares.length || null, totalReposts: reposts.length || null, totalReports: reports.length || null,
     activeDays, averageViewsPerActiveDay: activeDays ? Math.round((totalViews / activeDays) * 10) / 10 : 0,
     mostActiveMonth: monthIndex >= 0 && monthly[monthIndex].views > 0 ? monthly[monthIndex].month : null,
-    mostActiveWeekday: weekdayIndex >= 0 && weekdayCounts[weekdayIndex] > 0 ? weekdayNames[weekdayIndex] : null,
+    mostActiveWeekday: weekdayIndex >= 0 && weekdayCounts[weekdayIndex] > 0 ? weekdayIndex : null,
     bestDay: bestDay && bestDay.views > 0 ? bestDay.date : null,
     totalWatchSeconds: null, watchTimeStatus: "unavailable", monthly, daily, weekdayCounts, hourlyCounts,
     firstActivity: timestamps[0] ?? null, lastActivity: timestamps[timestamps.length - 1] ?? null, totalEvents: events.length,

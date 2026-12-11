@@ -11,7 +11,7 @@ export interface AnalyticsSummary {
   totalViews: number | null; uniqueVideosViewed: number | null; totalLikes: number | null; totalFavorites: number | null;
   likesNotFavorited: number | null; totalComments: number | null; totalShares: number | null; totalReposts: number | null;
   totalReports: number | null; activeDays: number | null; averageViewsPerActiveDay: number | null;
-  mostActiveMonth: string | null; mostActiveWeekday: string | null; bestDay: string | null;
+  mostActiveMonth: string | null; mostActiveWeekday: number | null; bestDay: string | null;
   totalWatchSeconds: number | null; watchTimeStatus: "unavailable" | "estimated" | "recorded";
   monthly: MonthPoint[]; daily: DayPoint[]; weekdayCounts: number[]; hourlyCounts: number[];
   firstActivity: string | null; lastActivity: string | null; totalEvents: number; warnings: string[];
